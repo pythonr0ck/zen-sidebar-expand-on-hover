@@ -1224,7 +1224,8 @@ EXPERIMENTAL FEATURES
             &:is(:hover, [has-popup-menu="true"], [movingtab], [flash-popup]),
             &:has(#urlbar[open], toolbarbutton[open="true"]:not(#zen-sidepanel-button)) {
                 .zen-essentials-container {
-                    left: 0px !important;
+                    /* Match Zen's #zen-essentials negative offset so left/right padding stay symmetric */
+                    left: calc(-1 * var(--zen-toolbox-padding)) !important;
                     width: var(--expanded-tab-bar-width) !important;
                     transform: scaleX(1) !important;
 
