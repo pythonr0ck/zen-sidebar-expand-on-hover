@@ -1061,6 +1061,9 @@ EXPERIMENTAL FEATURES
   --is-collapsed: initial;
   --is-collapsed-var: inherit;
   --is-expanded: ;
+  /* Sync compact-grid essentials transitions with sidebar expand/collapse timing */
+  --essentials-transition-duration: var(--transition-duration);
+  --essentials-transition-delay: var(--transition-delay-smooth);
 
   /* Expanded state trigger */
   &:is(:hover, [has-popup-menu="true"], [movingtab], [flash-popup]),
@@ -1070,6 +1073,14 @@ EXPERIMENTAL FEATURES
   }
   box.tab-reset-pin-button {
     pointer-events: var(--is-collapsed, none);
+  }
+}
+
+/* Disable compact-grid animations in potato mode */
+@media (-moz-pref("mod.autoexpand.performance_mode", "potato")) {
+  #navigator-toolbox {
+    --essentials-transition-duration: 0ms;
+    --essentials-transition-delay: var(--transition-delay-fast);
   }
 }
 
@@ -1139,48 +1150,103 @@ EXPERIMENTAL FEATURES
              * This ensures the sidebar animation remains smooth
              * and prevents layout thrashing on lower-end hardware (aka my shitty pc).
              */
+            /* Uses direct hover/expanded selectors (not @keyframes --is-collapsed) so collapse transitions work properly in Gecko */
             .zen-essentials-container {
-                overflow-y: var(--is-collapsed, clip) !important;
-                min-width: var(--is-collapsed, 158px) !important;
+                overflow-y: clip !important;
+                min-width: 0px !important;
 
                 /* Center by subtracting the visually scaled width (150px width + padding @ 25% scaleX) from the sidebar width, divided by 2 */
-                left: var(--is-collapsed,
-                    calc(
-                        (var(--collapsed-tab-bar-width) - ((150px + (var(--zen-element-separation) * 2)) * 0.25)) / 2
-                    )
+                left: calc(
+                    (var(--collapsed-tab-bar-width) - ((150px + (var(--zen-element-separation) * 2)) * 0.25)) / 2
                 ) !important;
 
-
-                /* Squish animation
                 transition:
-                    transform var(--mod-autoexpand-animation_duration)
-                    ease-out !important;
-                */
+                    transform var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                    left var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                    width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay) !important;
 
-                width: var(--is-collapsed, 150px) var(--is-expanded, calc(var(--expanded-tab-bar-width) - 0px)) !important;
+                width: 158px !important;
 
-                transform: var(--is-collapsed, scaleX(0.25)) !important; /* Squish Essentials to fit into collapsed sidebar */
-                transform-origin: var(--is-collapsed, top left) !important;
+                transform: scaleX(0.25) !important; /* Squish Essentials to fit into collapsed sidebar */
+                transform-origin: top left !important;
 
-                height: var(--is-collapsed, var(--mod-autoexpand-essentials_collapsed_tab_height)) !important;
+                /* Keep height locked across both states so tabs below never shift mid-transition */
+                height: var(--mod-autoexpand-essentials_collapsed_tab_height) !important;
 
                 > .tabbrowser-tab {
-                    justify-content: var(--is-collapsed, center) !important;
-                    margin: var(--is-collapsed, 0px) !important;
-                    --tab-min-height: var(--is-collapsed-var, 14px) inherit;
-                    height: var(--is-collapsed, 20px) !important;
-                    width: var(--is-collapsed, 60px) !important;
-                    max-width: var(--is-collapsed, 60px) !important;
+                    justify-content: center !important;
+                    margin: 0px !important;
+                    --tab-min-height: 14px;
+                    height: 20px !important;
+                    width: 60px !important;
+                    max-width: 60px !important;
+                    transition:
+                        width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        max-width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        height var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        transform var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        opacity var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay) !important;
 
                     .tab-stack {
-                        transform: var(--is-collapsed, scaleX(4)) !important; /* Neutralize the distortion for the icons */
+                        transform: scaleX(4) !important; /* Neutralize the distortion for the icons */
+                        transition: transform var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay) !important;
+                    }
+
+                    /* Fit selected background to the 16px icon inside the scaleX(4) .tab-stack */
+                    .tab-background {
+                        width: 18px !important;
+                        height: 18px !important;
+                        margin-block: 1px !important;
+                        margin-inline: auto !important;
+                        border-radius: 5px !important;
+                        transition:
+                            width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            height var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            margin-block var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            border-radius var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            background-color var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay) !important;
                     }
                 }
 
                 > .tabbrowser-tab,
                 #zen-welcome-initial-essentials-browser-sidebar-essentials .tabbrowser-tab {
                     &:not([visuallyselected], [multiselected="true"]) .tab-background {
-                        background: var(--is-collapsed, none) var(--is-expanded, color-mix(in srgb, currentColor 10%, transparent)) !important;
+                        background: transparent !important;
+                    }
+                }
+            }
+
+            /* Expanded Essentials (reverts compact-grid state with synced transitions) */
+            &:is(:hover, [has-popup-menu="true"], [movingtab], [flash-popup]),
+            &:has(#urlbar[open], toolbarbutton[open="true"]:not(#zen-sidepanel-button)) {
+                .zen-essentials-container {
+                    left: 0px !important;
+                    width: var(--expanded-tab-bar-width) !important;
+                    transform: scaleX(1) !important;
+
+                    > .tabbrowser-tab {
+                        --tab-min-height: inherit;
+                        height: 50px !important;
+                        width: 100% !important;
+                        max-width: 100% !important;
+
+                        .tab-stack {
+                            transform: scaleX(1) !important;
+                        }
+
+                        .tab-background {
+                            width: calc(100% - 4px) !important;
+                            height: calc(100% - 4px) !important;
+                            margin-block: 2px !important;
+                            border-radius: 14px !important;
+                        }
+                    }
+
+                    > .tabbrowser-tab,
+                    #zen-welcome-initial-essentials-browser-sidebar-essentials .tabbrowser-tab {
+                        &:not([visuallyselected], [multiselected="true"]) .tab-background {
+                            background: color-mix(in srgb, currentColor 10%, transparent) !important;
+                        }
                     }
                 }
             }
