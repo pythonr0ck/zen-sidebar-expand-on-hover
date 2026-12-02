@@ -693,7 +693,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
               }
               }
               #zen-drag-indicator{
-              transform: translateY(-30px);
+              translate: 0 -30px !important;
               }
             }
           }
