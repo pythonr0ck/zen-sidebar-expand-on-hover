@@ -404,27 +404,22 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
       zen-folder .tab-group-container{
         transform: translateX(-14px);
-        padding-right: 17px;
         .tabbrowser-tab .tab-background{
-          clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 18.5px) 0px 0px round var(--os-radius));
+          clip-path: inset(0px calc(100% - var(--collapsed-tab-bar-width) + 9.5px) 0px 0px round var(--os-radius));
         }
       }
       }
       #navigator-toolbox[zen-right-side="true"]{
       zen-folder .tab-group-container{
         transform: translateX(14px);
-        padding-left: 17px;
         .tabbrowser-tab .tab-background{
-          clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 19.5px) round var(--os-radius));
+          clip-path: inset(0px 0px 0px calc(100% - var(--collapsed-tab-bar-width) + 8.5px) round var(--os-radius));
         }
       }
       }
       #navigator-toolbox zen-folder .tab-group-container{
         .tabbrowser-tab{
-          width: calc(var(--expanded-tab-bar-width) - 28px) !important;
-          .tab-background{
-            width: calc(var(--expanded-tab-bar-width) - 28px) !important;
-          }
+          width: auto !important;
         }
       }
 
