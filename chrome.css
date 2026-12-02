@@ -71,17 +71,17 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
       }
 
-      /*fades sleeping tabs*/
+      /*fades sleeping tabs (target .tab-stack so Zen's inline opacity: 0 on collapsed folder tabs still hides them)*/
       @media (-moz-bool-pref: "mod.autoexpand.fade_sleeping_tabs") {
-        .tabbrowser-tab[pending="true"]:not([zen-essential]) {
+        .tabbrowser-tab[pending="true"]:not([zen-essential]) > .tab-stack {
           filter: grayscale(0.5) !important;
           opacity: 0.5 !important;
         }
       }
 
-      /*fades sleeping folders*/
+      /*fades sleeping folders (skip subfolders hidden inside a collapsed parent folder)*/
       @media (-moz-bool-pref: "mod.autoexpand.fade_sleeping_folders") {
-        zen-folder:not(
+        zen-folder:not(zen-folder[collapsed] zen-folder):not(
           :has(.tabbrowser-tab:not([pending="true"]))){
           opacity: 0.5 !important;
           }
