@@ -417,6 +417,10 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
       }
       }
+      /* Nested folders inside a collapsed folder flatten their children's 14px indent */
+      #navigator-toolbox zen-folder[collapsed] zen-folder > .tab-group-container{
+        transform: translateX(0px);
+      }
       #navigator-toolbox zen-folder .tab-group-container{
         .tabbrowser-tab{
           width: auto !important;
