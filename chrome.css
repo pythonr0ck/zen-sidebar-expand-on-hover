@@ -1052,7 +1052,7 @@ EXPERIMENTAL FEATURES
 }
 
 /* SPACE TOGGLE LOGIC: selective suppresion */
-#navigator-toolbox {
+:root:not([sizemode="fullscreen"]) #navigator-toolbox {
   /* Default state: Collapsed */
   --is-collapsed: initial;
   --is-collapsed-var: inherit;
@@ -1074,7 +1074,7 @@ EXPERIMENTAL FEATURES
 
 /* Disable compact-grid animations in potato mode */
 @media (-moz-pref("mod.autoexpand.performance_mode", "potato")) {
-  #navigator-toolbox {
+  :root:not([sizemode="fullscreen"]) #navigator-toolbox {
     --essentials-transition-duration: 0ms;
     --essentials-transition-delay: var(--transition-delay-fast);
   }
@@ -1083,6 +1083,7 @@ EXPERIMENTAL FEATURES
 /* Collapsed Essential Style - Compact */
 @media (-moz-pref("mod.autoexpand.collapsed_essentials_style", "compact")) {
     :root:not(
+        [sizemode="fullscreen"],
         [zen-compact-mode="true"],
         :has(#customization-container:not([hidden]))
     ) {
@@ -1261,7 +1262,7 @@ EXPERIMENTAL FEATURES
 
 /* Move topbar buttons in the now empty space */
 @media (not (-moz-bool-pref: "zen.view.use-single-toolbar")) and (not (-moz-platform: macos)) {
-    #browser:has(#navigator-toolbox:not([zen-right-side="true"])) {
+    :root:not([sizemode="fullscreen"]) #browser:has(#navigator-toolbox:not([zen-right-side="true"])) {
         #zen-appcontent-wrapper {
             overflow: visible !important;
             #nav-bar {
