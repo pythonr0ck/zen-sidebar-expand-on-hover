@@ -19,25 +19,11 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       @supports not at-rule(@scope) { /* continue support for Zen 1.22b */
           --sidebar-reserved-width: var(--collapsed-tab-bar-width);
       }
-      --win-radius: 6px;
-      --linux-radius: 10.8px; /* Approximates v1.22b G2 squircle roundness (TODO: temporary fix) */
-      --mac-radius: 10.8px; /* Approximates v1.22b G2 squircle roundness (TODO: temporary fix) */
-
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
         --expanded-tab-bar-width: clamp(350px, var(--mod-autoexpand-expanded_width),9999px);
       }
       @media not (-moz-bool-pref: "zen.tabs.vertical.right-side"){
         --expanded-tab-bar-width: clamp(160px, var(--mod-autoexpand-expanded_width),9999px);
-      }
-
-      @media (-moz-platform: windows) {
-        --os-radius: var(--win-radius);
-      }
-      @media (-moz-platform: linux) {
-        --os-radius: var(--linux-radius);
-      }
-      @media (-moz-platform: macos) {
-        --os-radius: var(--mac-radius);
       }
 
       /*Hide top workspaces button*/
@@ -200,6 +186,12 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
 
       /*Main code block that defines the expanded state (reverts changes of the collapsed state, and clips the viewport)*/
       #navigator-toolbox{
+      /* Match Zen's tab border-radius (defined on #navigator-toolbox as --border-radius-medium):
+         exact circular radius when corner-shape is off, or squircle approximation when enabled */
+      --os-radius: var(--border-radius-medium, 14px);
+      @media (-moz-pref("layout.css.corner-shape.enabled")) {
+        --os-radius: calc(var(--border-radius-medium, 14px) / var(--zen-squircle-value, 1.3));
+      }
       --transition-delay-smooth: var(--transition-delay-after);
       --transition-delay-fast: calc(var(--transition-duration) + var(--transition-delay-after));
       ~ #zen-appcontent-wrapper{
@@ -603,14 +595,14 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         #tabs-newtab-button{
         justify-content: start !important;
         padding-left: calc(var(--collapsed-tab-bar-width)/2 - 15px) !important;
-        clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) 0px 0px round 7px);
+        clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) 0px 0px round var(--os-radius));
         }
       }
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
         #tabs-newtab-button{
         justify-content: start !important;
         padding-right: calc(var(--collapsed-tab-bar-width)/2 - 14px) !important;
-        clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) round 7px);
+        clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) round var(--os-radius));
         }
       }
 
