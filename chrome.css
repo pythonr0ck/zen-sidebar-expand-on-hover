@@ -242,6 +242,16 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         width: var(--expanded-tab-bar-width) !important;
       }
 
+      /* Zen's drag-and-drop highlight (appended to #navigator-toolbox with width: 100%)
+         would only span the narrow reserved width, so stretch it across the expanded sidebar */
+      #zen-dragover-background {
+        width: var(--expanded-tab-bar-width) !important;
+      }
+      &[zen-right-side="true"] #zen-dragover-background {
+        left: auto !important;
+        right: 0 !important;
+      }
+
       /* The toolbar contents still lay out at the configured expanded width. */
       > :is(toolbar, #titlebar) {
         width: calc(var(--expanded-tab-bar-width) - var(--zen-toolbox-padding) - 5px) !important;
