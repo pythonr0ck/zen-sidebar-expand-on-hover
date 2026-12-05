@@ -1167,10 +1167,12 @@ EXPERIMENTAL FEATURES
                     (var(--collapsed-tab-bar-width) - ((150px + (var(--zen-element-separation) * 2)) * 0.25)) / 2
                 ) !important;
 
+                /* Switch width instantaneously (synced with --transition-delay-fast) so the CSS Grid
+                   updates its column count before tab heights grow, preventing Row 2+ from being pushed down */
                 transition:
                     transform var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
                     left var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
-                    width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay) !important;
+                    width 0ms ease-in-out var(--transition-delay-fast) !important;
 
                 width: 158px !important;
 
@@ -1233,7 +1235,9 @@ EXPERIMENTAL FEATURES
                     transform: scaleX(1) !important;
 
                     > .tabbrowser-tab {
-                        --tab-min-height: inherit;
+                        /* Keep --tab-min-height at 14px (don't revert to inherit/46px on hover):
+                           custom properties don't transition, so reverting it immediately jumps
+                           .tab-background min-height to 46px at t=0ms and shifts icons down during hover delay */
                         height: 50px !important;
                         width: 100% !important;
                         max-width: 100% !important;
@@ -1244,7 +1248,7 @@ EXPERIMENTAL FEATURES
 
                         .tab-background {
                             width: calc(100% - 4px) !important;
-                            height: calc(100% - 4px) !important;
+                            height: 46px !important;
                             margin-block: 2px !important;
                             border-radius: 14px !important;
                         }
