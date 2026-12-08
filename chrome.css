@@ -1210,7 +1210,7 @@ EXPERIMENTAL FEATURES
 
                     /* Fit selected background cleanly around the 16px icon */
                     .tab-background {
-                        width: 18px !important;
+                        width: calc(100% - 2px) !important;
                         height: 18px !important;
                         margin-block: 1px !important;
                         margin-inline: auto !important;
