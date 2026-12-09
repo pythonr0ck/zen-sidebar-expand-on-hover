@@ -1303,7 +1303,7 @@ EXPERIMENTAL FEATURES
 
 /* Move topbar buttons in the now empty space */
 @media (not (-moz-bool-pref: "zen.view.use-single-toolbar")) and (not (-moz-platform: macos)) {
-    :root:not([sizemode="fullscreen"]) #browser:has(#navigator-toolbox:not([zen-right-side="true"])) {
+    :root:not([sizemode="fullscreen"], [zen-compact-mode="true"]) #browser:has(#navigator-toolbox:not([zen-right-side="true"])) {
         #zen-appcontent-wrapper {
             overflow: visible !important;
             #nav-bar {
