@@ -116,7 +116,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]):not([drag-image]),
         #zen-workspaces-button, #zen-workspaces-button .subviewbutton, .zen-media-focus-button::after,
         .tab-label-container, #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button),
-        zen-folder .tab-group-container, #tabbrowser-tabpanels{
+        zen-folder > .tab-group-container, #tabbrowser-tabpanels{
           transition: clip-path var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           transform var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           opacity var(--transition-duration) ease-in-out var(--transition-delay-smooth),
@@ -148,7 +148,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
 
         /*Elements with smooth transitions that are animated*/
         #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]):not([drag-image]),
-        zen-folder .tab-group-container, #tabbrowser-tabpanels{
+        zen-folder > .tab-group-container, #tabbrowser-tabpanels{
           transition: clip-path var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           transform var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           opacity var(--transition-duration) ease-in-out var(--transition-delay-smooth),
@@ -169,7 +169,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         tab:not([zen-essential]) .tab-background, #tabs-newtab-button, .tab-label-container,
         .pinned-tabs-container-separator, .zen-current-workspace-indicator-name,
         .tab-group-label, #zen-sidebar-top-buttons-customization-target > *, tab:is([zen-essential]):not([drag-image]),
-        #zen-workspaces-button, #zen-workspaces-button .subviewbutton, .zen-media-focus-button::after, tab-group .tab-group-container, zen-folder .tab-group-container, #urlbar-input, #urlbar::before, #urlbar-zoom-button, zen-sidebar-notification{
+        #zen-workspaces-button, #zen-workspaces-button .subviewbutton, .zen-media-focus-button::after, tab-group .tab-group-container, zen-folder > .tab-group-container, #urlbar-input, #urlbar::before, #urlbar-zoom-button, zen-sidebar-notification{
         transition: clip-path 0ms ease-in-out var(--transition-delay-fast),
         transform 0ms ease-in-out var(--transition-delay-fast),
         opacity 0ms ease-in-out var(--transition-delay-fast),
@@ -382,7 +382,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         .tab-group-label{
           opacity: 100%;
         }
-        zen-folder .tab-group-container{
+        zen-folder > .tab-group-container{
           transform: translateX(0px);
         }
         tab-group {
@@ -416,17 +416,19 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       .tab-group-label{
         opacity: 0%;
       }
-      zen-folder .tab-group-container{
+      /* Use direct child (>) so nested tab-group[split-view-group] > .tab-group-container
+         inside a folder doesn't get a second -14px/+14px shift when collapsing */
+      zen-folder > .tab-group-container{
         transform: translateX(-14px);
-        .tabbrowser-tab .tab-background{
+        .tabbrowser-tab:not([split-view="true"]) .tab-background{
           clip-path: inset(0px calc(100% - var(--collapsed-tab-bar-width) + 9.5px) 0px 0px round var(--os-radius));
         }
       }
       }
       #navigator-toolbox[zen-right-side="true"]{
-      zen-folder .tab-group-container{
+      zen-folder > .tab-group-container{
         transform: translateX(14px);
-        .tabbrowser-tab .tab-background{
+        .tabbrowser-tab:not([split-view="true"]) .tab-background{
           clip-path: inset(0px 0px 0px calc(100% - var(--collapsed-tab-bar-width) + 8.5px) round var(--os-radius));
         }
       }
@@ -435,8 +437,8 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       #navigator-toolbox zen-folder[collapsed] zen-folder > .tab-group-container{
         transform: translateX(0px);
       }
-      #navigator-toolbox zen-folder .tab-group-container{
-        .tabbrowser-tab{
+      #navigator-toolbox zen-folder > .tab-group-container{
+        > .tabbrowser-tab{
           width: auto !important;
         }
       }
@@ -536,7 +538,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
           clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) 0px 0px round var(--os-radius));
         }
         #navigator-toolbox tab-group .tab-group-container {
-          clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) 0px 0px round var(--os-radius));
+          clip-path: inset(0px calc(100% - var(--collapsed-tab-bar-width) + 9.5px) 0px 0px round var(--os-radius));
         }
       }
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
@@ -544,7 +546,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
           clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) round var(--os-radius));
         }
         #navigator-toolbox tab-group .tab-group-container {
-          clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) round var(--os-radius));
+          clip-path: inset(0px 0px 0px calc(100% - var(--collapsed-tab-bar-width) + 9.5px) round var(--os-radius));
         }
       }
 
