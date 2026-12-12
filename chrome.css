@@ -19,25 +19,11 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       @supports not at-rule(@scope) { /* continue support for Zen 1.22b */
           --sidebar-reserved-width: var(--collapsed-tab-bar-width);
       }
-      --win-radius: 6px;
-      --linux-radius: 10.8px; /* Approximates v1.22b G2 squircle roundness (TODO: temporary fix) */
-      --mac-radius: 10.8px; /* Approximates v1.22b G2 squircle roundness (TODO: temporary fix) */
-
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
         --expanded-tab-bar-width: clamp(350px, var(--mod-autoexpand-expanded_width),9999px);
       }
       @media not (-moz-bool-pref: "zen.tabs.vertical.right-side"){
         --expanded-tab-bar-width: clamp(160px, var(--mod-autoexpand-expanded_width),9999px);
-      }
-
-      @media (-moz-platform: windows) {
-        --os-radius: var(--win-radius);
-      }
-      @media (-moz-platform: linux) {
-        --os-radius: var(--linux-radius);
-      }
-      @media (-moz-platform: macos) {
-        --os-radius: var(--mac-radius);
       }
 
       /*Hide top workspaces button*/
@@ -48,7 +34,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
 
       /*Option to verticalize essentials and collapses essentials when not hovered*/
-      #navigator-toolbox tab:is([zen-essential]){
+      #navigator-toolbox tab:is([zen-essential]):not([drag-image]){
         width: calc(var(--collapsed-tab-bar-width) - 5px) !important;
       }
       @media (-moz-pref("mod.autoexpand.collapsed_essentials_style", "vertical")) {
@@ -71,17 +57,17 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
       }
 
-      /*fades sleeping tabs*/
+      /*fades sleeping tabs (target .tab-stack so Zen's inline opacity: 0 on collapsed folder tabs still hides them)*/
       @media (-moz-bool-pref: "mod.autoexpand.fade_sleeping_tabs") {
-        .tabbrowser-tab[pending="true"]:not([zen-essential]) {
+        .tabbrowser-tab[pending="true"]:not([zen-essential]) > .tab-stack {
           filter: grayscale(0.5) !important;
           opacity: 0.5 !important;
         }
       }
 
-      /*fades sleeping folders*/
+      /*fades sleeping folders (skip subfolders hidden inside a collapsed parent folder)*/
       @media (-moz-bool-pref: "mod.autoexpand.fade_sleeping_folders") {
-        zen-folder:not(
+        zen-folder:not(zen-folder[collapsed] zen-folder):not(
           :has(.tabbrowser-tab:not([pending="true"]))){
           opacity: 0.5 !important;
           }
@@ -127,15 +113,19 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
 
         /*Elements with smooth transitions that are animated*/
-        #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]),
+        #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]):not([drag-image]),
         #zen-workspaces-button, #zen-workspaces-button .subviewbutton, .zen-media-focus-button::after,
         .tab-label-container, #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button),
-        zen-folder .tab-group-container, #tabbrowser-tabpanels{
+        zen-folder > .tab-group-container, #tabbrowser-tabpanels{
           transition: clip-path var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           transform var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           opacity var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           width var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           max-height var(--transition-duration) ease var(--transition-delay-smooth) !important;
+        }
+        zen-sidebar-notification {
+          transition: opacity var(--transition-duration) ease-in-out var(--transition-delay-smooth),
+          max-height 0ms ease var(--transition-delay-fast) !important;
         }
       }
 
@@ -157,13 +147,17 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
 
         /*Elements with smooth transitions that are animated*/
-        #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]),
-        zen-folder .tab-group-container, #tabbrowser-tabpanels{
+        #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]):not([drag-image]),
+        zen-folder > .tab-group-container, #tabbrowser-tabpanels{
           transition: clip-path var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           transform var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           opacity var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           width var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           max-height var(--transition-duration) ease var(--transition-delay-smooth) !important;
+        }
+        zen-sidebar-notification {
+          transition: opacity var(--transition-duration) ease-in-out var(--transition-delay-smooth),
+          max-height 0ms ease var(--transition-delay-fast) !important;
         }
       }
 
@@ -174,8 +168,8 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         .tab-audio-button, .zen-media-controls-hbox > *:not(.zen-media-focus-button), .zen-media-main-vbox > *:not(.zen-media-controls-hbox),
         tab:not([zen-essential]) .tab-background, #tabs-newtab-button, .tab-label-container,
         .pinned-tabs-container-separator, .zen-current-workspace-indicator-name,
-        .tab-group-label, #zen-sidebar-top-buttons-customization-target > *, tab:is([zen-essential]),
-        #zen-workspaces-button, #zen-workspaces-button .subviewbutton, .zen-media-focus-button::after, tab-group .tab-group-container, zen-folder .tab-group-container, #urlbar-input, #urlbar::before, #urlbar-zoom-button{
+        .tab-group-label, #zen-sidebar-top-buttons-customization-target > *, tab:is([zen-essential]):not([drag-image]),
+        #zen-workspaces-button, #zen-workspaces-button .subviewbutton, .zen-media-focus-button::after, tab-group .tab-group-container, zen-folder > .tab-group-container, #urlbar-input, #urlbar::before, #urlbar-zoom-button, zen-sidebar-notification{
         transition: clip-path 0ms ease-in-out var(--transition-delay-fast),
         transform 0ms ease-in-out var(--transition-delay-fast),
         opacity 0ms ease-in-out var(--transition-delay-fast),
@@ -200,6 +194,12 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
 
       /*Main code block that defines the expanded state (reverts changes of the collapsed state, and clips the viewport)*/
       #navigator-toolbox{
+      /* Match Zen's tab border-radius (defined on #navigator-toolbox as --border-radius-medium):
+         exact circular radius when corner-shape is off, or squircle approximation when enabled */
+      --os-radius: var(--border-radius-medium, 14px);
+      @media (-moz-pref("layout.css.corner-shape.enabled")) {
+        --os-radius: calc(var(--border-radius-medium, 14px) / var(--zen-squircle-value, 1.3));
+      }
       --transition-delay-smooth: var(--transition-delay-after);
       --transition-delay-fast: calc(var(--transition-duration) + var(--transition-delay-after));
       ~ #zen-appcontent-wrapper{
@@ -250,6 +250,16 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         width: var(--expanded-tab-bar-width) !important;
       }
 
+      /* Zen's drag-and-drop highlight (appended to #navigator-toolbox with width: 100%)
+         would only span the narrow reserved width, so stretch it across the expanded sidebar */
+      #zen-dragover-background {
+        width: var(--expanded-tab-bar-width) !important;
+      }
+      &[zen-right-side="true"] #zen-dragover-background {
+        left: auto !important;
+        right: 0 !important;
+      }
+
       /* The toolbar contents still lay out at the configured expanded width. */
       > :is(toolbar, #titlebar) {
         width: calc(var(--expanded-tab-bar-width) - var(--zen-toolbox-padding) - 5px) !important;
@@ -292,6 +302,10 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
         tab:not([zen-essential]) .tab-background{
           clip-path: inset(0px 0px 0px 0px round 5px);
+        }
+        tab[zen-developer-mode][selected]:not([zen-essential], [split-view="true"], [zen-glance-tab="true"]) .tab-background{
+          clip-path: none !important;
+          width: calc(100% - 4px) !important;
         }
         .zen-media-main-vbox > *:not(.zen-media-controls-hbox) {
         max-height: 100%;
@@ -368,7 +382,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         .tab-group-label{
           opacity: 100%;
         }
-        zen-folder .tab-group-container{
+        zen-folder > .tab-group-container{
           transform: translateX(0px);
         }
         tab-group {
@@ -402,29 +416,30 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       .tab-group-label{
         opacity: 0%;
       }
-      zen-folder .tab-group-container{
+      /* Use direct child (>) so nested tab-group[split-view-group] > .tab-group-container
+         inside a folder doesn't get a second -14px/+14px shift when collapsing */
+      zen-folder > .tab-group-container{
         transform: translateX(-14px);
-        padding-right: 17px;
-        .tabbrowser-tab .tab-background{
-          clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 18.5px) 0px 0px round var(--os-radius));
+        .tabbrowser-tab:not([split-view="true"]) .tab-background{
+          clip-path: inset(0px calc(100% - var(--collapsed-tab-bar-width) + 9.5px) 0px 0px round var(--os-radius));
         }
       }
       }
       #navigator-toolbox[zen-right-side="true"]{
-      zen-folder .tab-group-container{
+      zen-folder > .tab-group-container{
         transform: translateX(14px);
-        padding-left: 17px;
-        .tabbrowser-tab .tab-background{
-          clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 19.5px) round var(--os-radius));
+        .tabbrowser-tab:not([split-view="true"]) .tab-background{
+          clip-path: inset(0px 0px 0px calc(100% - var(--collapsed-tab-bar-width) + 8.5px) round var(--os-radius));
         }
       }
       }
-      #navigator-toolbox zen-folder .tab-group-container{
-        .tabbrowser-tab{
-          width: calc(var(--expanded-tab-bar-width) - 28px) !important;
-          .tab-background{
-            width: calc(var(--expanded-tab-bar-width) - 28px) !important;
-          }
+      /* Nested folders inside a collapsed folder flatten their children's 14px indent */
+      #navigator-toolbox zen-folder[collapsed] zen-folder > .tab-group-container{
+        transform: translateX(0px);
+      }
+      #navigator-toolbox zen-folder > .tab-group-container{
+        > .tabbrowser-tab{
+          width: auto !important;
         }
       }
 
@@ -523,7 +538,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
           clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) 0px 0px round var(--os-radius));
         }
         #navigator-toolbox tab-group .tab-group-container {
-          clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) 0px 0px round var(--os-radius));
+          clip-path: inset(0px calc(100% - var(--collapsed-tab-bar-width) + 9.5px) 0px 0px round var(--os-radius));
         }
       }
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
@@ -531,8 +546,22 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
           clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) round var(--os-radius));
         }
         #navigator-toolbox tab-group .tab-group-container {
-          clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 4.5px) round var(--os-radius));
+          clip-path: inset(0px 0px 0px calc(100% - var(--collapsed-tab-bar-width) + 9.5px) round var(--os-radius));
         }
+      }
+
+      /* Local developer mode (localhost) tabs have a dashed outline on .tab-background;
+         size .tab-background directly when collapsed instead of clipping off the outer edge */
+      #navigator-toolbox:not(:is(
+        :hover,
+        [has-popup-menu="true"],
+        [movingtab],
+        [flash-popup],
+        :has(toolbarbutton[open="true"]:not(#zen-sidepanel-button), #urlbar[open])
+      )) tab[zen-developer-mode][selected]:not([zen-essential], [split-view="true"], [zen-glance-tab="true"]) .tab-background {
+        clip-path: none !important;
+        width: calc(var(--collapsed-tab-bar-width) - 9.5px) !important;
+        justify-self: start !important;
       }
 
       /* CENTER FAVICONS on collapsed state */
@@ -604,14 +633,14 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         #tabs-newtab-button{
         justify-content: start !important;
         padding-left: calc(var(--collapsed-tab-bar-width)/2 - 15px) !important;
-        clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) 0px 0px round 7px);
+        clip-path: inset(0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) 0px 0px round var(--os-radius));
         }
       }
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
         #tabs-newtab-button{
         justify-content: start !important;
         padding-right: calc(var(--collapsed-tab-bar-width)/2 - 14px) !important;
-        clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) round 7px);
+        clip-path: inset(0px 0px 0px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) round var(--os-radius));
         }
       }
 
@@ -693,7 +722,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
               }
               }
               #zen-drag-indicator{
-              transform: translateY(-30px);
+              translate: 0 -30px !important;
               }
             }
           }
@@ -760,6 +789,25 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       /*Resizes media control toolbar in the collapsed state*/
       #zen-media-controls-toolbar{
       width: calc(var(--collapsed-tab-bar-width) - 6px);
+      }
+
+      /*Hide Zen sidebar notifications (e.g. "What's New" update banner) when collapsed so they don't clip off to the right*/
+      #navigator-toolbox zen-sidebar-notification {
+        max-height: 400px;
+      }
+      #navigator-toolbox:not(:is(
+        :hover,
+        [has-popup-menu="true"],
+        [movingtab],
+        [flash-popup],
+        :has(toolbarbutton[open="true"]:not(#zen-sidepanel-button), #urlbar[open])
+      )) zen-sidebar-notification {
+        max-height: 0px !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        outline: none !important;
+        box-shadow: none !important;
       }
 
       /*fades tab text in the actual sidebar only*/
@@ -1061,11 +1109,14 @@ EXPERIMENTAL FEATURES
 }
 
 /* SPACE TOGGLE LOGIC: selective suppresion */
-#navigator-toolbox {
+:root:not([sizemode="fullscreen"]) #navigator-toolbox {
   /* Default state: Collapsed */
   --is-collapsed: initial;
   --is-collapsed-var: inherit;
   --is-expanded: ;
+  /* Sync compact-grid essentials transitions with sidebar expand/collapse timing */
+  --essentials-transition-duration: var(--transition-duration);
+  --essentials-transition-delay: var(--transition-delay-smooth);
 
   /* Expanded state trigger */
   &:is(:hover, [has-popup-menu="true"], [movingtab], [flash-popup]),
@@ -1078,9 +1129,18 @@ EXPERIMENTAL FEATURES
   }
 }
 
+/* Disable compact-grid animations in potato mode */
+@media (-moz-pref("mod.autoexpand.performance_mode", "potato")) {
+  :root:not([sizemode="fullscreen"]) #navigator-toolbox {
+    --essentials-transition-duration: 0ms;
+    --essentials-transition-delay: var(--transition-delay-fast);
+  }
+}
+
 /* Collapsed Essential Style - Compact */
 @media (-moz-pref("mod.autoexpand.collapsed_essentials_style", "compact")) {
     :root:not(
+        [sizemode="fullscreen"],
         [zen-compact-mode="true"],
         :has(#customization-container:not([hidden]))
     ) {
@@ -1105,17 +1165,14 @@ EXPERIMENTAL FEATURES
              */
             /* --- 0 children (Does not have a 1st child) --- */
             &:not(:has(.zen-essentials-container > .tabbrowser-tab:first-child)) {
-                --mod-autoexpand-essentials_collapsed_tab_height: 0px; /*Each row of essentials is +50px tall + 4px padding*/
+                --mod-autoexpand-essentials_collapsed_tab_height: 0px; /*Each row of essentials is 50px tall with 4px gap between rows*/
             }
 
             /* --- ROW 1: 1 to 4 children (Does not have a 5th child) --- */
             &:has(.zen-essentials-container > .tabbrowser-tab:nth-child(1)):not(
                 :has(.zen-essentials-container > .tabbrowser-tab:nth-child(5))
             ) {
-                --mod-autoexpand-essentials_collapsed_tab_height: 54px; /*Each row of essentials is +50px tall + 4px padding*/
-                @media (-moz-platform: macos) {
-                  --mod-autoexpand-essentials_collapsed_tab_height: 50px; /*macOS lacks 4px padding*/
-                }
+                --mod-autoexpand-essentials_collapsed_tab_height: 50px;
             }
 
             /* --- ROW 2: 5 to 8 children (Has a 5th child AND does not have a 9th child) --- */
@@ -1123,78 +1180,159 @@ EXPERIMENTAL FEATURES
                 :has(.zen-essentials-container > .tabbrowser-tab:nth-child(9))
             ) {
                 --mod-autoexpand-essentials_collapsed_tab_height: 104px;
-                @media (-moz-platform: macos) {
-                  --mod-autoexpand-essentials_collapsed_tab_height: 100px; /*macOS lacks 4px padding*/
-                }
             }
 
             /* --- ROW 3: 9 to 12 children (Has a 9th child AND does not have a 13th child) --- */
             &:has(.zen-essentials-container > .tabbrowser-tab:nth-child(9)):not(
                 :has(.zen-essentials-container > .tabbrowser-tab:nth-child(13))
             ) {
-                --mod-autoexpand-essentials_collapsed_tab_height: 154px;
-                @media (-moz-platform: macos) {
-                  --mod-autoexpand-essentials_collapsed_tab_height: 150px; /*macOS lacks 4px padding*/
-                }
+                --mod-autoexpand-essentials_collapsed_tab_height: 158px;
             }
             /*
-             * Compact-Style Collapsed Essentials Implementation NOTE:
-             * Zen Browser uses a CSS Grid for Essentials by default. However, this code
-             * uses `transform: scaleX()` for the collapsed state instead of resizing
-             * the actual Grid.
-             *
-             * Why?
-             * Attempting to animate the width of the Grid layout causes the browser to
-             * constantly recalculate and redraw the icon positions on every frame,
-             * leading to stuttering during the sidebar expansion.
-             *
-             * By using a transform, the browser treats the container as a
-             * single layer being visually scaled rather than a layout being recalculated.
-             * This ensures the sidebar animation remains smooth
-             * and prevents layout thrashing on lower-end hardware (aka my shitty pc).
+             * Compact-Style Collapsed Essentials Implementation:
+             * Keep .zen-essentials-container at its full expanded width and column layout at all times
+             * so CSS Grid never reflows or teleports items between rows during expand/collapse.
+             * Instead, each essential tab smoothly translates (via GPU-composited `translate`, keeping
+             * `transform` free for Zen's drag-and-drop) directly between its expanded grid slot and
+             * its collapsed 2-column compact-grid slot.
              */
             .zen-essentials-container {
-                overflow-y: var(--is-collapsed, clip) !important;
-                min-width: var(--is-collapsed, 158px) !important;
+                overflow-y: clip !important;
+                min-width: 0px !important;
+                left: calc(-1 * var(--zen-toolbox-padding)) !important;
+                width: var(--expanded-tab-bar-width) !important;
+                /* Keep height locked across both states so tabs below never shift mid-transition */
+                height: var(--mod-autoexpand-essentials_collapsed_tab_height) !important;
+                /* Keep justify-items/align-items at default stretch so Zen's <vbox zen-drag-placeholder>
+                   stretches to full column width (otherwise #essentialTileRect measures width: 0px!) */
+                align-content: start !important;
 
-                /* Center by subtracting the visually scaled width (150px width + padding @ 25% scaleX) from the sidebar width, divided by 2 */
-                left: var(--is-collapsed,
-                    calc(
-                        (var(--collapsed-tab-bar-width) - ((150px + (var(--zen-element-separation) * 2)) * 0.25)) / 2
-                    )
-                ) !important;
-
-
-                /* Squish animation
-                transition:
-                    transform var(--mod-autoexpand-animation_duration)
-                    ease-out !important;
-                */
-
-                width: var(--is-collapsed, 150px) var(--is-expanded, calc(var(--expanded-tab-bar-width) - 0px)) !important;
-
-                transform: var(--is-collapsed, scaleX(0.25)) !important; /* Squish Essentials to fit into collapsed sidebar */
-                transform-origin: var(--is-collapsed, top left) !important;
-
-                height: var(--is-collapsed, var(--mod-autoexpand-essentials_collapsed_tab_height)) !important;
+                /* Deterministic column count matching Zen's expanded essentials layout */
+                --ess-cols: 4;
+                --ess-gap: var(--zen-space-4, 4px);
+                --ess-cw: calc(var(--expanded-tab-bar-width) - var(--zen-toolbox-padding) * 2);
+                --ess-col-step: calc((var(--ess-cw) + var(--ess-gap)) / var(--ess-cols));
+                /* Collapsed 2-column target X positions (relative to content-box left = --zen-toolbox-padding) */
+                --ess-c0: calc((var(--sidebar-reserved-width) - 40px) / 2 - var(--zen-toolbox-padding));
+                --ess-c1: calc(var(--ess-c0) + 20px);
+                grid-template-columns: repeat(var(--ess-cols), minmax(0, 1fr)) !important;
 
                 > .tabbrowser-tab {
-                    justify-content: var(--is-collapsed, center) !important;
-                    margin: var(--is-collapsed, 0px) !important;
-                    --tab-min-height: var(--is-collapsed-var, 14px) inherit;
-                    height: var(--is-collapsed, 20px) !important;
-                    width: var(--is-collapsed, 60px) !important;
-                    max-width: var(--is-collapsed, 60px) !important;
+                    --ess-ec: 0;
+                    --ess-target-x: var(--ess-c0);
+                    --ess-row-delta: 0;
 
-                    .tab-stack {
-                        transform: var(--is-collapsed, scaleX(4)) !important; /* Neutralize the distortion for the icons */
+                    &:nth-child(even) { --ess-target-x: var(--ess-c1); }
+
+                    /* Default 4-column mapping (4, 7, 8, 10, 11, 12 essentials) */
+                    &:nth-child(4n + 2) { --ess-ec: 1; }
+                    &:nth-child(4n + 3) { --ess-ec: 2; }
+                    &:nth-child(4n + 4) { --ess-ec: 3; }
+                    &:nth-child(n + 3):nth-child(-n + 6) { --ess-row-delta: 1; }
+                    &:nth-child(n + 7):nth-child(-n + 10) { --ess-row-delta: 2; }
+                    &:nth-child(n + 11) { --ess-row-delta: 3; }
+
+                    justify-self: start !important;
+                    align-self: start !important;
+                    justify-content: center !important;
+                    margin: 0px !important;
+                    min-width: 0px !important;
+                    --tab-min-height: 14px;
+                    height: 20px !important;
+                    width: 20px !important;
+                    max-width: 20px !important;
+                    translate:
+                        calc(var(--ess-target-x) - var(--ess-ec) * var(--ess-col-step))
+                        calc(var(--ess-row-delta) * 24px) !important;
+                    transition:
+                        translate var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        max-width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        height var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                        opacity var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay) !important;
+
+                    .tab-content {
+                        padding: 0px !important;
                     }
+
+                    /* Fit selected background cleanly around the 16px icon */
+                    .tab-background {
+                        width: calc(100% - 2px) !important;
+                        height: 18px !important;
+                        margin-block: 1px !important;
+                        margin-inline: auto !important;
+                        border-radius: 5px !important;
+                        transition:
+                            width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            height var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            margin-block var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            border-radius var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
+                            background-color var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay) !important;
+                    }
+                }
+
+                /* 1 essential: 1 column, centered horizontally in collapsed bar */
+                &:has(> .tabbrowser-tab:nth-child(1)):not(:has(> .tabbrowser-tab:nth-child(2))) {
+                    --ess-cols: 1;
+                    --ess-c0: calc((var(--sidebar-reserved-width) - 20px) / 2 - var(--zen-toolbox-padding));
+                }
+
+                /* 2 essentials: 2 columns */
+                &:has(> .tabbrowser-tab:nth-child(2)):not(:has(> .tabbrowser-tab:nth-child(3))) {
+                    --ess-cols: 2;
+                }
+
+                /* 3, 5, 6, or 9 essentials: 3 columns */
+                &:has(> .tabbrowser-tab:nth-child(3)):not(:has(> .tabbrowser-tab:nth-child(4))),
+                &:has(> .tabbrowser-tab:nth-child(5)):not(:has(> .tabbrowser-tab:nth-child(7))),
+                &:has(> .tabbrowser-tab:nth-child(9)):not(:has(> .tabbrowser-tab:nth-child(10))) {
+                    --ess-cols: 3;
+
+                    > .tabbrowser-tab:nth-child(3n + 1) { --ess-ec: 0; }
+                    > .tabbrowser-tab:nth-child(3n + 2) { --ess-ec: 1; }
+                    > .tabbrowser-tab:nth-child(3n + 3) { --ess-ec: 2; }
+
+                    > .tabbrowser-tab:nth-child(3),
+                    > .tabbrowser-tab:nth-child(n + 5):nth-child(-n + 8) { --ess-row-delta: 1; }
+                    > .tabbrowser-tab:nth-child(4) { --ess-row-delta: 0; }
+                    > .tabbrowser-tab:nth-child(9) { --ess-row-delta: 2; }
                 }
 
                 > .tabbrowser-tab,
                 #zen-welcome-initial-essentials-browser-sidebar-essentials .tabbrowser-tab {
                     &:not([visuallyselected], [multiselected="true"]) .tab-background {
-                        background: var(--is-collapsed, none) var(--is-expanded, color-mix(in srgb, currentColor 10%, transparent)) !important;
+                        background: transparent !important;
+                    }
+                }
+            }
+
+            /* Expanded Essentials (glides every tab directly back to its native grid slot) */
+            &:is(:hover, [has-popup-menu="true"], [movingtab], [flash-popup]),
+            &:has(#urlbar[open], toolbarbutton[open="true"]:not(#zen-sidepanel-button)) {
+                .zen-essentials-container {
+                    > .tabbrowser-tab {
+                        justify-self: stretch !important;
+                        /* Keep --tab-min-height at 14px (don't revert to inherit/46px on hover):
+                           custom properties don't transition, so reverting it immediately jumps
+                           .tab-background min-height to 46px at t=0ms and shifts icons down during hover delay */
+                        height: 50px !important;
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        translate: 0px 0px !important;
+
+                        .tab-background {
+                            width: calc(100% - 4px) !important;
+                            height: 46px !important;
+                            margin-block: 2px !important;
+                            border-radius: 14px !important;
+                        }
+                    }
+
+                    > .tabbrowser-tab,
+                    #zen-welcome-initial-essentials-browser-sidebar-essentials .tabbrowser-tab {
+                        &:not([visuallyselected], [multiselected="true"]) .tab-background {
+                            background: color-mix(in srgb, currentColor 10%, transparent) !important;
+                        }
                     }
                 }
             }
@@ -1212,7 +1350,7 @@ EXPERIMENTAL FEATURES
 
 /* Move topbar buttons in the now empty space */
 @media (not (-moz-bool-pref: "zen.view.use-single-toolbar")) and (not (-moz-platform: macos)) {
-    #browser:has(#navigator-toolbox:not([zen-right-side="true"])) {
+    :root:not([sizemode="fullscreen"], [zen-compact-mode="true"]) #browser:has(#navigator-toolbox:not([zen-right-side="true"])) {
         #zen-appcontent-wrapper {
             overflow: visible !important;
             #nav-bar {
