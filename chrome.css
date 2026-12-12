@@ -1238,12 +1238,12 @@ EXPERIMENTAL FEATURES
                     margin: 0px !important;
                     min-width: 0px !important;
                     --tab-min-height: 14px;
-                    height: 20px !important;
+                    height: 32px !important;
                     width: 20px !important;
                     max-width: 20px !important;
                     translate:
                         calc(var(--ess-target-x) - var(--ess-ec) * var(--ess-col-step))
-                        calc(var(--ess-row-delta) * 24px) !important;
+                        calc(var(--ess-row-delta) * 36px) !important;
                     transition:
                         translate var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
                         width var(--essentials-transition-duration) ease-in-out var(--essentials-transition-delay),
@@ -1258,7 +1258,7 @@ EXPERIMENTAL FEATURES
                     /* Fit selected background cleanly around the 16px icon */
                     .tab-background {
                         width: calc(100% - 2px) !important;
-                        height: 18px !important;
+                        height: 30px !important;
                         margin-block: 1px !important;
                         margin-inline: auto !important;
                         border-radius: 5px !important;
